@@ -1,38 +1,37 @@
 # How Roam works, for a mobile client
 
-Read from `earendil-works/pi` at `47d23946e` (2026-12-23). Roam is in alpha, so recheck before relying on this.
-Paths are relative to `apps/roam` in that repo.
+Checked against `earendil-works/pi` at `ce15659d` (2026-12-23). Roam is in alpha, so recheck before relying on this.
+Paths are in `apps/roam` unless they say otherwise.
 
-## Shape
+## Web engine
 
-The official Mac and Windows apps are native shells around the web page that the Roam server serves.
-
-## Minimum web engine
-
-The page needs the Navigation API (`README.md`):
-
-- iOS: Safari/WebKit 26.2, so iOS 26.2 or newer
-- Android: Chrome 102, so an up-to-date Android System WebView
+The page needs the Navigation API (`README.md`): iOS 26.2, or Android System WebView 102.
 
 ## Sign-in
 
-- A sign-in link carries a one-time token in its URL fragment. The link's page posts it and gets a sign-in token.
-- The sign-in token is kept in `localStorage`, not in a cookie (`plugins/sign-in/link-page.ts`).
-- A signed-in person can make a link for another device. It lasts 10 minutes and works once
-  (`plugins/sign-in/device-link.ts`).
-- So the app can take a scanned or pasted link and open it in its own web view, which then keeps the sign-in.
-- iOS Home Screen web apps start signed out: https://github.com/earendil-works/pi/issues/13454
+- "Sign in another device" makes a link that lasts 10 minutes and works once (`plugins/sign-in/device-link.ts`). Its
+  token is in the URL fragment; the link's page posts it and gets a sign-in token (`plugins/sign-in/link-page.ts`).
+- The sign-in token is kept in `localStorage`, per origin, never in a cookie. Unused for 400 days, it ends.
+- The device link's page doesn't speak the host bridge. When it refuses a link it only shows text, so the app gets no
+  `ready` or `signedOut`.
+- A Pi reached only through Radius makes no device link. Its Radius address signs in only inside Radius's own page
+  (`docs/radius-sharing.md`).
 
 ## Host bridge
 
 How the page and a native shell talk: `plugins/host-bridge/spec/README.md`. Wire version 1, not frozen.
 
-- Page to app: `webkit.messageHandlers.piHost` (WebKit) or `chrome.webview` (WebView2)
-- App to page: a `CustomEvent` named `pi-host` on `window`, with the message in `detail`
-- Useful here: safe-area insets, `ready` (when to uncover the page), appearance, and the `route` and `signIn` capabilities
-- Android's WebView has neither channel built in, so the app must provide one of them. Untested.
+- Page to app: `webkit.messageHandlers.piHost` (WebKit) or `chrome.webview` (WebView2). Android's WebView has neither,
+  so the app must provide one (untested).
+- App to page: a `CustomEvent` named `pi-host` on `window`, with the message in `detail`.
+- Useful here: safe-area insets, `ready` (when to uncover the page), appearance, and the capabilities `route` (where the
+  page is) and `signIn` (it is signed out).
+- With an app channel present, the page hides its Sign out for this device.
+- Radius shows the Pi's page in a frame and is its host there. An app channel inside that frame would win over it.
 
-## Existing shells to learn from
+## Shells to learn from
+
+At the root of Pi's repo. Both are native windows around the page that the server serves.
 
 - `apps/roam-mac`: Swift 6, SwiftUI `WebView`
 - `apps/roam-windows`: C#, WinUI 3, WebView2
