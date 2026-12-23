@@ -1,11 +1,15 @@
 # Decisions
 
-All from 2026-12-23. "Untested" ones are checked by the prototype ([plan](../plan.md)).
+All from 2026-12-23. "Untested" ones are checked by the first build steps ([plan](../plan.md)).
 
 | Decision | Why |
 | --- | --- |
 | Show Pi's page, no session screens of our own | It has phone layouts and shows every Pi plugin. The community app ram4-dev/pi-roam-mobile built native session screens and removed them the same day. |
 | Native shell per platform, not cross-platform | What is left for us is platform work: web view, Back, push. The Mac and Windows apps do the same: one spec, separate code. |
+| Organized by feature, with contracts | A feature can be read, changed or added in one place. The Mac app is split by area too; the contracts come from Pi's plugins. |
+| One Gradle module | Enough at this size: a check keeps the features apart. Split it when builds get slow. |
+| No dependency injection framework | One readable file in `app` connects everything. The Mac and Windows apps have none either. |
+| Build the real app, no separate prototype | The first two steps test the untested parts anyway, and the code is kept. |
 | Android first | Our choice; iOS also needs iOS 26.2 and a push relay. |
 | One way to connect: open an address | Tailscale, an own domain and Radius are all https addresses, so there is one code path. |
 | Radius through its web page (untested) | Native sign-in needs a client ID from Earendil. Cost: no Google sign-in there, as Google forbids it in web views. |

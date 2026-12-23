@@ -24,9 +24,29 @@ A native app that opens a Pi's own page, and a plugin on that Pi that sends noti
 | The app (`android/`, later `ios/`) | what a page can't: keep a list of Pis, scan, Back, files, errors, notifications | store sessions, talk to agents |
 | Our plugin (`plugin/`) | decide what to notify about, encrypt it, send it | draw screens, hold chat data |
 
-The Android app has two modules: `core`, plain Kotlin without Android imports (the page's states, the bridge, addresses),
-and `app` (Compose, the web view, push). The Mac and Windows apps are split the same way, so the logic is tested
-without a device.
+## How the code is organized
+
+By feature. The Android app is one Gradle module with a folder per feature:
+
+```text
+android/
+  app/             start-up, navigation, connects the features
+  pis/             the list of Pis: add, scan, rename, remove
+  page/            the web view, Pi's bridge, the cover
+  notifications/   push address, permission, showing notifications
+plugin/            Pi's own plugin layout, from `pi-roam plugin new`
+```
+
+- **A feature uses another only through its contract**, one small file that says what it offers. Pi's plugins work the
+  same way. Only `app` knows every feature.
+- **A new feature plugs in**: a new folder and a line in `app`. For example, `page` offers a way to talk to Pi's page
+  and knows nothing of notifications, which use it.
+- **Logic imports no Android code**, so it is tested without a device. Files that touch Android stay thin.
+- **The page's states follow the Mac and Windows apps'** (Pi's `reference-window.ts` and its shared test cases), except
+  signing in, as a phone can't make its own link.
+
+An automatic check fails the build when the first or third rule is broken. How we write code:
+[AGENTS.md](../../AGENTS.md).
 
 ## How the app and the page talk
 

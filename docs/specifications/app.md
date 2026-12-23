@@ -1,6 +1,6 @@
 # The app
 
-Android first. The page is Pi's; these are the parts around it.
+Android first, version 10 or newer. The page is Pi's; these are the parts around it.
 
 ## Screens
 

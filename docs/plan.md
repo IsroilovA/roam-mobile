@@ -7,14 +7,19 @@ code before relying on details in these docs.
 
 ## Order
 
-1. **Prototype**, on the Android emulator against a throwaway Pi. It answers three untested questions:
-   - Bridge: does Pi's page talk to an Android web view through a script we inject before it loads
-     (`addDocumentStartJavaScript`, `addWebMessageListener`)?
-   - Push: can a Pi send Web Push straight to Google's servers, with no server or Firebase project of ours?
-   - Radius: which sign-in methods work in a web view, and how does its page behave there?
-2. **The Android app.**
-3. **The plugin and notifications.**
-4. **iOS**, which needs 26.2 or newer.
+Each step ends with something that works, reviewed and committed. The untested parts come first.
+
+1. **Open a Pi**: paste a link and see its page, with the bridge and the cover. Tests whether Pi's page talks to an
+   Android web view through a script we inject before it loads (`addDocumentStartJavaScript`, `addWebMessageListener`).
+   Then check Radius: which sign-in methods work, and how its page behaves there.
+2. **First notification**: an agent finishes and the phone shows it, plugin included. Tests whether a Pi can send Web
+   Push straight to Google's servers, with no server or Firebase project of ours.
+3. **Your Pis**: the list, scanning a QR code, sign out, error messages.
+4. **All notifications**: failed, needs you, the agent tool, other plugins.
+5. **Finishing touches**: files, downloads, links to other sites.
+6. **iOS**, which needs 26.2 or newer.
+
+Built and tested on the Android emulator against a throwaway Pi, never a real one.
 
 ## Not now
 
@@ -23,8 +28,8 @@ address for scripts outside Pi, iOS and the push relay it needs.
 
 ## Open
 
-- Final name and icon, before publishing. `roam-mobile` is a working name: Earendil's brand rules don't allow its names
-  in another product's name.
+- Final name, icon and app ID, before publishing: the app ID can't change after that. `roam-mobile` is a working name,
+  as Earendil's brand rules don't allow its names in another product's name.
 
 ## Known risk
 

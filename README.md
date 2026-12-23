@@ -10,6 +10,7 @@ Status: planning. There is no app code yet.
 - [Architecture](docs/architecture/README.md): the parts, and [why](docs/architecture/decisions.md)
 - [Specifications](docs/specifications/README.md): what the app and the notifications do
 - [How Roam works, for a mobile client](docs/roam-notes.md)
+- [Working on the code](AGENTS.md)
 
 ## License
 
