@@ -19,4 +19,5 @@ page and adds what a page can't do; our plugin on the Pi sends the notifications
 ## Docs and commits
 
 - Keep docs short. Update them in the commit that changes what they describe.
+- Work on `dev`; parallel work gets its own branch from it. `main` only takes finished steps, when the user says so.
 - Commit as needed, one step or fix each: `feat|fix|docs(<feature>): <what changed>`. Don't push.
