@@ -1,7 +1,7 @@
 # Architecture
 
-A native app that opens a Pi's own page, and a plugin on that Pi that sends notifications. Why each choice was made:
-[decisions.md](decisions.md).
+A native app that opens a Pi's own page, and a plugin on that Pi that sends notifications.
+[Why each choice was made](decisions.md).
 
 ```text
  Phone                                    Your machine
@@ -16,20 +16,12 @@ A native app that opens a Pi's own page, and a plugin on that Pi that sends noti
               └────────── Google's servers ◀──────────┘
 ```
 
-## Parts
+The app stores no sessions and doesn't talk to agents: Pi's page does all of that, and we use it as it is.
 
-| Part | Does | Does not |
-| --- | --- | --- |
-| Pi's page | all sessions, chat and settings UI | anything of ours; we use it as it is |
-| The app (`android/`, later `ios/`) | what a page can't: keep a list of Pis, scan, Back, files, errors, notifications | store sessions, talk to agents |
-| Our plugin (`plugin/`) | decide what to notify about, encrypt it, send it | draw screens, hold chat data |
-
-## How the code is organized
-
-By feature. The Android app is one Gradle module with a folder per feature:
+## Code
 
 ```text
-android/
+android/           one Gradle module, a folder per feature
   app/             start-up, navigation, connects the features
   pis/             the list of Pis: add, scan, rename, remove
   page/            the web view, Pi's bridge, the cover
@@ -37,47 +29,33 @@ android/
 plugin/            Pi's own plugin layout, from `pi-roam plugin new`
 ```
 
-- **A feature uses another only through its contract**, one small file that says what it offers. Pi's plugins work the
-  same way. Only `app` knows every feature.
-- **A new feature plugs in**: a new folder and a line in `app`. For example, `page` offers a way to talk to Pi's page
-  and knows nothing of notifications, which use it.
-- **Logic imports no Android code**, so it is tested without a device. Files that touch Android stay thin.
-- **The page's states follow the Mac and Windows apps'** (Pi's `reference-window.ts` and its shared test cases), except
-  signing in, as a phone can't make its own link.
+- A feature's contract is one small file that says what it offers. `page`, for example, offers a way to talk to Pi's
+  page and knows nothing of notifications, which use it.
+- An automatic check fails the build when a feature bypasses a contract or logic imports Android code.
+- The page's states follow Pi's `reference-window.ts`, except signing in: a phone can't make its own link.
 
-An automatic check fails the build when the first or third rule is broken. How we write code:
-[AGENTS.md](../../AGENTS.md).
-
-## How the app and the page talk
+## App and page
 
 Two separate channels:
 
-1. **Pi's host bridge**, the one the Mac and Windows apps use. It tells the page about safe areas, and tells the app
-   when the page is ready, signed out or has moved. We follow Pi's spec and run its shared test cases
-   (`conformance.json`). We never add messages of our own to it.
-2. **Our own small channel**, between the app and our plugin's part of the page. It registers the phone for push.
+1. **Pi's host bridge**, as in the Mac and Windows apps: safe areas, and when the page is ready, signed out or has
+   moved. We follow Pi's spec, run its shared cases (`conformance.json`) and add no messages of our own. Without it the
+   app shows the page as a browser would.
+2. **Our own channel**, for registering the phone for push. Without our plugin only notifications are missing.
 
-Without the bridge the app shows the page as a browser would. Without the plugin only notifications are missing.
+## Registering for push
 
-## How the phone gets registered for push
+On every open of a Pi, when signed in and with notifications on:
 
-Each time the person opens their Pi in the app, signed in and with notifications turned on:
-
-1. Our plugin, in the page, gives the app this Pi's public push key and asks for the phone's push address.
-2. The app registers with the phone's push service and answers with an address and an encryption key for this Pi.
-3. The page passes both to our plugin on the server. Pi tells the plugin which person and sign-in is calling, so the
-   phone can't claim to be someone else. The plugin saves them under that sign-in, or updates what it has.
-
-So the app needs no Pi API or token of its own.
+1. Our plugin, in the page, gives the app the Pi's public push key and asks for the phone's push address.
+2. The app gets an address and an encryption key for this Pi from the phone's push service, and answers with them.
+3. The page passes them to our plugin on the server, which saves them under the sign-in Pi says is calling.
 
 Rules:
 
-- **Every open, not once.** Addresses change, and this also repairs a new sign-in or a restored Pi.
-- **Only the Pi's own address reaches the app**, and only its main page, not frames inside it (`allowedOriginRules`,
-  `isMainFrame`). Never `addJavascriptInterface`.
-- **Two requests only:** "give me your push address" and "forget it". Other plugins run in the same page, so nothing
-  worth abusing goes here.
-- **The plugin sends only to Google's push servers** (later also our iOS relay). It refuses any other address, or a
-  guest could make the Pi send requests inside the owner's network.
-- **Both sides clean up.** The app cancels its address on sign-out or when the Pi is removed. The plugin checks the
-  sign-in before each send, and deletes addresses the push service reports as gone.
+- Our channel answers only the Pi's own address, main frame only (`allowedOriginRules`, `isMainFrame`).
+- It has two requests: "give me your push address" and "forget it". Other plugins run in the same page.
+- The plugin sends only to Google's push servers, later also our iOS relay. Otherwise a guest could make the Pi send
+  requests inside the owner's network.
+- The app cancels its address on sign-out or when the Pi is removed. The plugin checks the sign-in before each send and
+  deletes addresses reported as gone.

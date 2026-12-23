@@ -1,38 +1,22 @@
-# Working on roam-mobile
+# roam-mobile
 
-Read [architecture](docs/architecture/README.md) and the [specification](docs/specifications/README.md) of what you
-change first. When a change makes a doc wrong, fix the doc in the same commit.
+We're building mobile apps for [Pi Roam](https://pi.dev/roam), Android first, then iOS. The app shows a Pi's own web
+page and adds what a page can't do; our plugin on the Pi sends the notifications.
 
-Simple means easy to read, change and extend, not few lines. Solve problems we have, not ones we might have.
-
-## Structure
-
-- Code lives with its feature. Use another feature only through its contract. Only `app` connects features.
-- Logic imports no Android code. Files that touch Android stay thin.
-- Follow Pi: check how Pi and its Mac and Windows apps solve something before inventing a way. If you deviate, say why.
+[Architecture](docs/architecture/README.md) · [Specifications](docs/specifications/README.md) · [Plan](docs/plan.md)
 
 ## Code
 
-- One concept per file, named after it. Its first line says what the file is for, in a line or two. Split by concept,
-  not by size.
-- The main thing comes first in a file, its helpers below in the order they are used.
-- Functions do one job. No boolean parameter that switches behaviour: write two functions.
-- State is one sealed type with a case per situation, never several flags that can contradict each other.
-- Names use the words of the docs and of Pi (Pi, page, cover, sign-in). No second word for the same thing.
-- Add an interface when there are two implementations or a test needs a stand-in, not before.
-- No layers that only pass calls on, and no dependency injection framework.
-- Check values where they enter: the page, a push message, a link, stored data. Trust our own types after that.
-- Comments explain why, not what.
-- Never log or show a sign-in link, token, push address or key.
+- Simple means easy to read, change and extend, not fewest lines. Build only what the current step needs.
+- Features use each other only through their contract. Only `app` connects them.
+- Logic has no Android imports.
+- Before designing something, see how Pi's own apps do it: `apps/roam-mac` and `apps/roam-windows` in
+  `earendil-works/pi`.
+- State is one sealed type, not several flags.
+- One concept per file. Its first line says what the file is for.
+- An interface needs two implementations or a test stand-in. No dependency injection framework.
 
-## Tests
+## Docs and commits
 
-- Test a behaviour in the lowest layer that can show it: logic without a device, the rest on the emulator.
-- The bridge runs Pi's shared cases (`conformance.json`).
-- No test modes in the app.
-- Use a throwaway Pi, never someone's real one.
-
-## Commits
-
-- One finished step or fix per commit: `feat|fix|docs(<feature>): <what changed>`.
-- Stage files by name. Commit and push only when asked.
+- Keep docs short. Update them in the commit that changes what they describe.
+- Commit as needed, one step or fix each: `feat|fix|docs(<feature>): <what changed>`. Don't push.
